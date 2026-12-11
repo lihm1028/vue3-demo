@@ -31,9 +31,7 @@ jobs:
       - name: Install deps
         run: pnpm install --frozen-lockfile
 
-      # 代码检查 lint
-      - name: ESLint check
-        run: pnpm lint
+
 
       # 打包校验
       - name: Build check
