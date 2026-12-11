@@ -14,6 +14,12 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      # 先安装 pnpm！
+      - name : Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
       # 设置 node 版本（和我们本地一致 22）
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -21,15 +27,9 @@ jobs:
           node-version: 22
           cache: 'pnpm'
 
-      # 安装 pnpm
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12
-
       # 安装依赖
       - name: Install deps
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       # 代码检查 lint
       - name: ESLint check
