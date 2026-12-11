@@ -5,14 +5,15 @@ on:
     branches: [ master ]
   pull_request:
     branches: [ master ]
+  workflow_dispatch:
 
 jobs:
-  build-and-lint:
+  build:
     runs-on: ubuntu-latest
     steps:
       # 拉取代码
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # 先安装 pnpm！
       - name : Setup pnpm
@@ -22,7 +23,7 @@ jobs:
 
       # 设置 node 版本（和我们本地一致 22）
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: 'pnpm'
