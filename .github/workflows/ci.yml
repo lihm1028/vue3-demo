@@ -1,8 +1,8 @@
 name: CI
 # 触发时机：推送到 master分支、提PR到master
 on:
-  push:
-    branches: [ master ]
+#  push:
+#    branches: [ master ]
   pull_request:
     branches: [ master ]
   workflow_dispatch:
