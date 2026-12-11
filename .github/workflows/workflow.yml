@@ -1,4 +1,40 @@
-name: workflow.yml
+name: CI
+# 触发时机：推送到 main分支、提PR到main
 on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
 
 jobs:
+  build-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      # 拉取代码
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      # 设置 node 版本（和我们本地一致 22）
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      # 安装 pnpm
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      # 安装依赖
+      - name: Install deps
+        run: pnpm install
+
+      # 代码检查 lint
+      - name: ESLint check
+        run: pnpm lint
+
+      # 打包校验
+      - name: Build check
+        run: pnpm build
