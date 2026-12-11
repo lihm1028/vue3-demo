@@ -6,3 +6,5 @@ export default defineConfig({
   plugins: [vue()],
   base: '/vue3-demo/'
 })
+
+
