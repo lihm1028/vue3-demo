@@ -1,22 +1,18 @@
 name: Deploy-UAT
 
 on:
-  workflow_dispatch:
+  workflow_dispatch: # 手动触发按钮
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
-concurrency:
-  group: "pages-uat"
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout uat source code
+    - name: Checkout uat 分支源码
       uses: actions/checkout@v5
       with:
           ref: uat
@@ -46,7 +42,7 @@ jobs:
           retention-days: 1
 
   deploy-uat:
-    needs: build
+    needs: build # 【保留】单次流水线内部串行：build成功才执行部署
     environment:
       name: uat
       url: ${{ steps.deployment.outputs.page_url }}
