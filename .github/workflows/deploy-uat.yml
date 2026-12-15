@@ -1,6 +1,7 @@
 name: Deploy-UAT
+
 on:
-  workflow_dispatch: # 只保留手动按钮触发，不会推送自动发布
+  workflow_dispatch: # 手动触发按钮
 
 permissions:
   contents: read
@@ -8,53 +9,70 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: "pages-uat"
   cancel-in-progress: true
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v5
+
+    - name: Check allowed branch
+      run: |
+        if [[ ${{ github.ref }} != "refs/heads/uat" ]]; then
+        echo "❌ UAT发布仅允许 uat 分支！当前分支：${{ github.ref }}"
+        exit 1
+        fi
+
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+          version: 12
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v5
+      with:
+          node-version: 22
+          cache: 'pnpm'
+
+    - name: Install dependencies
+      run: pnpm install --frozen-lockfile
+
+    - name: Build
+      run: pnpm build
+
+    - name: Upload build artifact
+      uses: actions/upload-artifact@v4
+      with:
+          name: dist-artifact
+          path: ./dist
+          retention-days: 1
+
   deploy-uat:
+    needs: build # 必须 build 成功才执行
     environment:
       name: uat
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
+    - name: Download artifact
+      uses: actions/download-artifact@v4
+      with:
+          name: dist-artifact
+          path: ./dist
 
-      - name: Check allowed branch
-        run: |
-          if [[ ${{ github.ref }} != "refs/heads/uat" ]]; then
-            echo "❌ UAT发布仅允许 uat 分支！当前分支：${{ github.ref }}"
-            exit 1
-          fi  
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build
-        run: pnpm build
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-        with:
+    - name: Setup Pages
+      uses: actions/configure-pages@v5
+      with:
           enablement: true
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
+    - name: Upload Pages artifact
+      uses: actions/upload-pages-artifact@v3
+      with:
           path: './dist'
 
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
