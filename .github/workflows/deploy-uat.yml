@@ -1,7 +1,7 @@
 name: Deploy-UAT
 
 on:
-  workflow_dispatch: # 手动触发按钮
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,15 +16,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout
+    - name: Checkout uat source code
       uses: actions/checkout@v5
-
-    - name: Check allowed branch
-      run: |
-        if [[ ${{ github.ref }} != "refs/heads/uat" ]]; then
-        echo "❌ UAT发布仅允许 uat 分支！当前分支：${{ github.ref }}"
-        exit 1
-        fi
+      with:
+          ref: uat
 
     - name: Setup pnpm
       uses: pnpm/action-setup@v4
@@ -51,7 +46,7 @@ jobs:
           retention-days: 1
 
   deploy-uat:
-    needs: build # 必须 build 成功才执行
+    needs: build
     environment:
       name: uat
       url: ${{ steps.deployment.outputs.page_url }}
