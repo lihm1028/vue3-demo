@@ -24,8 +24,8 @@ jobs:
 
       - name: Check allowed branch
         run: |
-          if [[ ${{ github.ref }} != "refs/heads/develop" ]]; then
-            echo "❌ UAT发布仅允许 develop 分支！当前分支：${{ github.ref }}"
+          if [[ ${{ github.ref }} != "refs/heads/uat" ]]; then
+            echo "❌ UAT发布仅允许 uat 分支！当前分支：${{ github.ref }}"
             exit 1
           fi  
 
