@@ -1,4 +1,4 @@
-name: Build & Deploy Pages
+name: Deploy-UAT
 on:
   workflow_dispatch: # 只保留手动按钮触发，不会推送自动发布
 
