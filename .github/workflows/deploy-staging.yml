@@ -1,4 +1,4 @@
-name: Deploy-UAT
+name: Deploy-Staging
 on:
   workflow_dispatch: # 只保留手动按钮触发，不会推送自动发布
 
