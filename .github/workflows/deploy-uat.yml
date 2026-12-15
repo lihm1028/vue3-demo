@@ -22,6 +22,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Check allowed branch
+        run: |
+          if [[ ${{ github.ref }} != "refs/heads/develop" ]]; then
+            echo "❌ UAT发布仅允许 develop 分支！当前分支：${{ github.ref }}"
+            exit 1
+          fi  
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
